@@ -1,0 +1,385 @@
+/* ==========================================================================
+   Education Section
+   ==========================================================================
+   Matches Education.jsx exactly as written:
+
+   <section className="cv-section">
+     <div className="section-header">...</div>
+
+     form (edit mode)
+       <div className="entry-list">
+         <div className="entry-card">
+           <button type="button">Remove</button>   -- only if list.length > 1
+           <label>School Name</label>
+           <input type="text" name="school" />
+           <label>Title of Study</label>
+           <input type="text" name="studyTitle" />
+           <label>Date of Study</label>
+           <input type="date" name="studyDate" />
+         </div>
+       </div>
+       <button type="button">Add Education</button>
+       <button type="submit">Save Education</button>
+
+     div.info-display (read-only mode, reuses GeneralInfo's display classes)
+       <div className="info-card"> <h3/> <p><strong/></p> <p><strong/></p> </div>
+       <button className="edit-btn">Edit Education</button>
+
+   No form-group wrappers, no custom classes on inputs/labels/remove button —
+   every selector below is structural (element + parent), scoped under
+   .cv-section so it only applies inside CV sections.
+   ========================================================================== */
+
+/* ---- Form wrapper ---- */
+
+.cv-section form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* ---- List of entries ---- */
+
+.entry-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* ---- Individual entry card ---- */
+
+.entry-card {
+  position: relative;
+  background: var(--color-bg-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  transition:
+    border-color var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard);
+  animation: entry-fade-in var(--duration-slow) var(--ease-standard) both;
+}
+
+.entry-card:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.entry-card:focus-within {
+  border-color: var(--color-primary-light);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Accent bar on the left, same visual language as the GeneralInfo display
+   card, ties every section together */
+.entry-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+  background: linear-gradient(
+    180deg,
+    var(--color-gradient-start),
+    var(--color-gradient-end)
+  );
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+
+.entry-card:hover::before,
+.entry-card:focus-within::before {
+  opacity: 1;
+}
+
+@keyframes entry-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---- Labels (bare <label>, no wrapper div) ---- */
+
+.entry-card label {
+  display: block;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  margin-top: var(--space-2);
+  margin-bottom: var(--space-1);
+}
+
+.entry-card label:first-of-type {
+  margin-top: 0;
+}
+
+/* ---- Inputs ---- */
+
+.entry-card input[type="text"],
+.entry-card input[type="date"] {
+  display: block;
+  width: 100%;
+  appearance: none;
+  font-family: inherit;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-card);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  transition:
+    border-color var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard);
+}
+
+.entry-card input[type="date"] {
+  color: var(--color-text-primary);
+}
+
+.entry-card input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.entry-card input:hover {
+  border-color: var(--color-border-strong);
+}
+
+.entry-card input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-focus-ring);
+}
+
+.entry-card input:invalid:not(:placeholder-shown):not(:focus) {
+  border-color: var(--color-error);
+}
+
+.entry-card input[aria-invalid="true"],
+.entry-card input.input-error {
+  border-color: var(--color-error);
+  background-color: var(--color-error-bg);
+}
+
+/* ---- Remove button (bare <button>, first child of .entry-card) ---- */
+
+.entry-card > button {
+  appearance: none;
+  cursor: pointer;
+  align-self: flex-end;
+  order: -1;
+  margin-bottom: var(--space-1);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-slate-500);
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-3);
+  transition:
+    color var(--duration-base) var(--ease-standard),
+    background-color var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
+}
+
+.entry-card > button:hover {
+  color: var(--color-error);
+  background-color: var(--color-error-bg);
+  border-color: rgba(220, 38, 38, 0.25);
+}
+
+.entry-card > button:active {
+  transform: scale(0.97);
+}
+
+.entry-card > button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.12);
+}
+
+/* ---- Action buttons below the list: Add Education / Save Education ----
+   Both are bare <button> elements directly inside the <form>, with no
+   distinguishing class. We target them by source order: the [type="button"]
+   ("Add Education") renders before the [type="submit"] ("Save Education"),
+   so attribute selectors give us a reliable, non-fragile hook. */
+
+.cv-section form > button[type="button"] {
+  appearance: none;
+  cursor: pointer;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: inherit;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+  background-color: var(--color-primary-50);
+  border: 1.5px dashed var(--color-primary-light);
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius-md);
+  transition:
+    background-color var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard);
+}
+
+.cv-section form > button[type="button"]:hover {
+  background-color: var(--color-primary-100);
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+
+.cv-section form > button[type="button"]:active {
+  transform: translateY(0);
+}
+
+.cv-section form > button[type="button"]:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus-ring);
+}
+
+.cv-section form > button[type="submit"] {
+  appearance: none;
+  border: none;
+  cursor: pointer;
+  align-self: flex-start;
+  margin-top: var(--space-2);
+  font-family: inherit;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-on-primary);
+  background: linear-gradient(
+    135deg,
+    var(--color-gradient-start),
+    var(--color-gradient-end)
+  );
+  padding: var(--space-3) var(--space-8);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-primary-glow);
+  transition:
+    transform var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard),
+    filter var(--duration-base) var(--ease-standard);
+}
+
+.cv-section form > button[type="submit"]:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 10px 24px rgba(79, 70, 229, 0.34);
+  transform: translateY(-1px);
+}
+
+.cv-section form > button[type="submit"]:active {
+  transform: translateY(0);
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+}
+
+.cv-section form > button[type="submit"]:focus-visible {
+  outline: none;
+  box-shadow:
+    var(--shadow-primary-glow),
+    0 0 0 4px rgba(79, 70, 229, 0.2);
+}
+
+/* ---- Display mode: reuses .info-display / .info-card / .edit-btn from
+   GeneralInfo.css. Education.jsx renders multiple .info-card elements
+   (one per entry) inside .info-display, each with a bare <h3> and <p><strong>
+   pairs, so we extend those shared rules with element-level styles here. ---- */
+
+.info-display {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  animation: section-fade-in var(--duration-slow) var(--ease-standard) both;
+}
+
+.info-display .info-card {
+  background: var(--color-bg-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  position: relative;
+  overflow: hidden;
+}
+
+.info-display .info-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: linear-gradient(
+    180deg,
+    var(--color-gradient-start),
+    var(--color-gradient-end)
+  );
+}
+
+.info-display .info-card h3 {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+  letter-spacing: -0.01em;
+  margin-bottom: var(--space-1);
+}
+
+.info-display .info-card p {
+  font-size: var(--font-size-base);
+  color: var(--color-text-primary);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.info-display .info-card p:first-of-type {
+  margin-top: var(--space-1);
+}
+
+.info-display .info-card p strong {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+  margin-right: var(--space-2);
+}
+
+/* edit-btn is already fully styled in GeneralInfo.css and reused as-is */
+
+/* ==========================================================================
+   Responsive adjustments
+   ========================================================================== */
+
+@media (max-width: 480px) {
+  .entry-card {
+    padding: var(--space-4);
+  }
+
+  .cv-section form > button[type="button"],
+  .cv-section form > button[type="submit"] {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .entry-card > button {
+    align-self: flex-end;
+  }
+}
